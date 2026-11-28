@@ -1,0 +1,24 @@
+name: Render baselines
+
+on:
+  push:
+    branches: [baseline-render]
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.64.1-noble
+      options: --ipc=host
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter power-flow-card-plus run test:visual --update
+      - uses: actions/upload-artifact@v4
+        with:
+          name: baselines
+          path: packages/flixlix-cards/power-flow-card-plus/src/__screenshots__/
